@@ -48,8 +48,11 @@ fn printed_rhythm_of_the_wild_lowers_both_clauses_and_round_trips() {
         .unwrap();
     let base = default_ruleset().unwrap();
     let card = compile_oracle_fixture(source, &base).expect("both printed clauses lower");
-    assert_eq!(card.abilities.len(), 2);
-    assert!(matches!(&card.abilities[0].ast,
+    let mut intrinsic = card.abilities.iter().filter(|ability| ability.intrinsic);
+    let uncounterable = intrinsic.next().expect("printed uncounterable clause");
+    let grant = intrinsic.next().expect("printed riot grant");
+    assert!(intrinsic.next().is_none());
+    assert!(matches!(&uncounterable.ast,
         crate::AbilityAst::StaticEffects { active_zones, effects, .. }
         if active_zones == &[crate::AbilityZone::Battlefield]
         && matches!(effects.as_slice(), [
@@ -58,7 +61,7 @@ fn printed_rhythm_of_the_wild_lowers_both_clauses_and_round_trips() {
             )
         ])
     ));
-    assert!(matches!(&card.abilities[1].ast,
+    assert!(matches!(&grant.ast,
         crate::AbilityAst::StaticGrantAbility { selector, granted, .. }
         if selector.permanent_types == [crate::PermanentType::Creature]
         && selector.controller == crate::StaticControllerScope::SourceController
@@ -66,6 +69,18 @@ fn printed_rhythm_of_the_wild_lowers_both_clauses_and_round_trips() {
         && matches!(granted.as_ref(), crate::AbilityAst::StaticEffects { effects, .. }
             if matches!(effects.as_slice(), [crate::EffectSpec::ReplacementEffect(crate::ReplacementEffectSpec::Riot)]))
     ));
+    let granted = card
+        .abilities
+        .iter()
+        .filter(|ability| !ability.intrinsic)
+        .collect::<Vec<_>>();
+    let [riot] = granted.as_slice() else {
+        panic!("expected one grant-only definition");
+    };
+    assert_eq!(
+        crate::decode_static_operation(&riot.program),
+        Ok(StaticOperation::Riot)
+    );
     let evidence = crate::draft_evidence(&[card]).unwrap();
     let bytes = crate::compile_oracle_fixture_artifact(source, &evidence).unwrap();
     let loaded = crate::load_cardpack(&bytes).unwrap();

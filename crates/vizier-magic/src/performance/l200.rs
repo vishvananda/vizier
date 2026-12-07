@@ -90,8 +90,11 @@ pub(super) fn run(
     let expected_count_scans = expected_count_queries * OBJECTS;
     // The eight count consumers share one earlier-layer derivation per object.
     // The count consumers and static sources each retain their own source
-    // derivation. Earlier-layer derivations skip the static candidate query.
+    // derivation. Checking Crusade's color predicate can also query the
+    // empty earlier-layer source set for each Lion and each Crusade.
     let expected_static_queries = config.query_samples * OBJECTS;
+    let max_static_queries =
+        expected_static_queries + config.query_samples * LIONS * STATIC_SOURCES;
     let expected_static_visits = expected_static_queries * STATIC_SOURCES;
     let expected_derivations =
         config.query_samples * (OBJECTS * 2 + STATIC_SOURCES + COUNT_SOURCES);
@@ -112,7 +115,8 @@ pub(super) fn run(
             || counters.static_source_index_builds != config.query_samples
             || counters.static_source_objects_scanned != config.query_samples * OBJECTS
             || counters.static_source_index_candidates != config.query_samples * STATIC_SOURCES
-            || counters.static_source_queries != expected_static_queries
+            || !(expected_static_queries..=max_static_queries)
+                .contains(&counters.static_source_queries)
             || counters.static_source_candidate_visits != expected_static_visits
             || counters.static_source_reference_scans != 0)
     {

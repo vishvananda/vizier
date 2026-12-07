@@ -255,24 +255,21 @@ pub(crate) mod tests {
             standard.plain_text(&pack.catalog).unwrap(),
             printed["oracle_text"].as_str().unwrap()
         );
-        // An independently printed equal-threshold stage is not a continuation.
+        // Two legacy rows with the same threshold leave the printed P/T box ambiguous.
         let separate = source.replace(
             r"\nWhenever this Spacecraft attacks",
             r"\n9+ | Whenever this Spacecraft attacks",
         );
         assert_ne!(separate, source);
-        let separate_card = crate::compile_json_line(&separate, &ruleset).expect("separate stages");
-        let linked =
-            crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&separate_card)).unwrap();
-        let catalog = crate::build_catalog(vec![separate_card], &linked).unwrap();
-        let report = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
-            .render_card(catalog.cards[0].id);
-        assert!(report.errors.is_empty(), "{:?}", report.errors);
+        let refused = crate::compile_json_line(&separate, &ruleset).expect_err("ambiguous P/T box");
         assert!(
-            report
-                .plain_text(&catalog)
-                .unwrap()
-                .contains("9+ | Flying\n9+ | Whenever")
+            refused.diagnostics.iter().any(|diagnostic| {
+                diagnostic
+                    .detail
+                    .contains("printed Station box requires one legacy animation row")
+            }),
+            "{:?}",
+            refused.diagnostics
         );
         // A controller-mill program without the defender capture must not render as this rule.
         let trigger = pack

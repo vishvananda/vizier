@@ -119,13 +119,22 @@ pub(crate) mod tests {
             .expect("ordered choice and action are verified");
         let catalog = build_catalog(vec![compiled], &linked).expect("catalog");
         let card = &catalog.cards[0];
-        let report = RulesTextRenderer::new(&catalog, ReminderPolicy::None).render_card(card.id);
-        assert!(report.is_complete(), "{:?}", report.errors);
-        let rendered = report.plain_text(&catalog).expect("rendered text");
-        assert!(rendered.contains("Whenever a Werewolf you control enters, you may transform it."));
+        let [front, back] = card.faces.as_slice() else {
+            panic!("expected both printed faces");
+        };
+        let renderer = RulesTextRenderer::new(&catalog, ReminderPolicy::None);
+        let [front, back_text] = [*front, *back].map(|face| {
+            let report = renderer.render_face(card.id, face);
+            assert!(report.is_complete(), "{:?}", report.errors);
+            report.plain_text(&catalog).expect("rendered text")
+        });
+        assert!(
+            back_text.contains("Whenever a Werewolf you control enters, you may transform it.")
+        );
         assert_eq!(
-            rendered
+            front
                 .lines()
+                .chain(back_text.lines())
                 .filter(|line| line.contains("transform"))
                 .count(),
             3
@@ -142,8 +151,8 @@ pub(crate) mod tests {
             .expect("entered-object trigger");
         ability.trigger.as_mut().unwrap().activation_kind_filter =
             vizier_content_magic::TriggerActivationKindFilter::NonMana;
-        let report =
-            RulesTextRenderer::new(&mutant, ReminderPolicy::None).render_card(mutant.cards[0].id);
+        let report = RulesTextRenderer::new(&mutant, ReminderPolicy::None)
+            .render_face(mutant.cards[0].id, *back);
         assert!(
             !report.is_complete(),
             "unrepresented trigger filters must not be hidden"

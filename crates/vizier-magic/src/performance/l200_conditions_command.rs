@@ -93,6 +93,8 @@ pub(super) fn run(
 
 fn build_engine(pack: &CardPack, state: &MagicState) -> Result<MagicEngine, PerformanceError> {
     let mut state = state.clone();
+    state.header.cardpack_hash = pack.canonical_hash();
+    state.header.ruleset_hash = pack.ruleset().hash();
     let revision = state.revision;
     let instance = state
         .instances
@@ -162,9 +164,12 @@ fn verify(engine: &MagicEngine) -> Result<(), PerformanceError> {
     {
         return Err(workload_error("guarded checked/production mismatch"));
     }
-    let replayed =
-        MagicEngine::production_replay(production.initial_state().clone(), production.batches())
-            .map_err(|error| workload_error(format!("guarded command replay: {error}")))?;
+    let replayed = MagicEngine::production_replay_with_pack(
+        production.initial_state().clone(),
+        production.batches(),
+        production.card_pack(),
+    )
+    .map_err(|error| workload_error(format!("guarded command replay: {error}")))?;
     if replayed != production.state {
         return Err(workload_error("guarded command replay mismatch"));
     }
