@@ -213,7 +213,7 @@ class PruningTests(unittest.TestCase):
         source = self.root / 'src'
         source.mkdir()
         (source / 'main.rs').write_text('fn main() { println!("before"); }\n')
-        command = ['cargo', 'build', '--offline', '--target-dir', str(self.root / 'target')]
+        command = ['cargo', 'build', '--offline', '--color', 'never', '--target-dir', str(self.root / 'target')]
         result = subprocess.run(command, cwd=self.root, capture_output=True, text=True, timeout=45)
         self.assertEqual(result.returncode, 0, result.stderr)
         lock = self.root / 'target/debug/.cargo-lock'

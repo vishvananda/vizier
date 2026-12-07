@@ -50,7 +50,8 @@ class ProbeTests(unittest.TestCase):
             'std::fs::write(destination, format!("{{\\"value\\":{}}}", base::value())).unwrap();\n}\n')
         template = patch.object(probes.legacy, 'TEMPLATE', self.template)
         template.start(); self.addCleanup(template.stop)
-        environment = patch.dict(os.environ, {'VIZIER_CARD_BUILD_JOBS': '2', 'CARGO_TARGET_DIR': str(self.root / 'target')})
+        environment = patch.dict(os.environ, {'VIZIER_CARD_BUILD_JOBS': '2', 'CARGO_TERM_COLOR': 'never',
+                                              'CARGO_TARGET_DIR': str(self.root / 'target')})
         environment.start(); self.addCleanup(environment.stop)
         # Keep real Cargo metadata and configured tool bytes. The installed
         # multi-gigabyte Rust sysroot is covered by the input binding tests.
